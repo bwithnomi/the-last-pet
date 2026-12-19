@@ -474,11 +474,12 @@ function NotDeployed() {
     <main className="mood-calm">
       <Header />
       <section className="vigil">
-        <h1 className="epitaph">Not hatched yet.</h1>
+        <h1 className="epitaph">The egg hasn&rsquo;t hatched yet.</h1>
         <p className="caption">
-          Deploy the contract, then set <code>NEXT_PUBLIC_PET_ADDRESS</code> in <code>.env.local</code> or in your Vercel
-          project settings, and restart. The README has the steps.
+          One pet for the whole internet, coming soon. Once it hatches, anyone can feed it or poison it, and if nobody
+          feeds it for 24 hours it dies for good.
         </p>
+        {/* For whoever runs this site: set NEXT_PUBLIC_PET_ADDRESS (see the README) and redeploy. */}
       </section>
     </main>
   );

@@ -79,7 +79,9 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-Deploying on Vercel Hobby (free, for personal and non-commercial use only):
+The live site is at <https://the-last-pet.vercel.app>. If `web/` is linked with `vercel link`, `deploy-testnet.sh` sets the pet's address on Vercel and redeploys it for you. To update the site by hand, run `vercel deploy --prod` from `web/`.
+
+Deploying on Vercel Hobby yourself (free, for personal and non-commercial use only):
 1. Push the repo to GitHub, import it in Vercel, and set **Root Directory** to `web`.
 2. Add the environment variables `NEXT_PUBLIC_PET_ADDRESS` and `NEXT_PUBLIC_CHAIN=baseSepolia`. You can also set `NEXT_PUBLIC_RPC_URL` to an Alchemy or Infura free-tier URL if the public RPC rate-limits you.
 3. Deploy.
