@@ -79,7 +79,7 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-The live site is at <https://the-last-pet.vercel.app>. If `web/` is linked with `vercel link`, `deploy-testnet.sh` sets the pet's address on Vercel and redeploys it for you. To update the site by hand, run `vercel deploy --prod` from `web/`.
+The live site is at <https://the-last-pet.vercel.app>. It redeploys by itself whenever a push to `main` changes something in `web/`. If the repo is linked with `vercel link` (run from the repo root), `deploy-testnet.sh` also sets the pet's address on Vercel and redeploys it for you.
 
 Deploying on Vercel Hobby yourself (free, for personal and non-commercial use only):
 1. Push the repo to GitHub, import it in Vercel, and set **Root Directory** to `web`.

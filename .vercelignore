@@ -1,0 +1,8 @@
+# Vercel builds web/ only; keep everything else (and local secrets) out of CLI uploads
+contracts
+docs
+**/node_modules
+**/.next
+**/.env*.local
+**/.env
+web/scripts

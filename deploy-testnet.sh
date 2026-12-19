@@ -79,12 +79,13 @@ echo "▸ verifying source on Sourcify (no API key needed)"
 (cd contracts && forge verify-contract "$PET" src/LastPet.sol:LastPet --chain "$CHAIN_ID" --verifier sourcify \
   --constructor-args "$(cast abi-encode 'constructor(string)' "$PET_NAME")" --watch) || echo "Verification failed; the pet is alive anyway. You can retry later."
 
-# If the site is linked to Vercel (web/.vercel), point the live site at the new pet and redeploy.
+# If the repo is linked to Vercel (.vercel), point the live site at the new pet and redeploy.
+# Commands run from the repo root: the Vercel project's root directory is web/.
 VERCEL_BIN="$(command -v vercel || echo "$HOME/.local/share/vercel-cli/node_modules/.bin/vercel")"
-if [[ -d web/.vercel && -x "$VERCEL_BIN" ]]; then
+if [[ -d .vercel && -x "$VERCEL_BIN" ]]; then
   echo
   echo "▸ pointing the live site at the new pet"
-  if (cd web \
+  if ( true \
       && "$VERCEL_BIN" env rm NEXT_PUBLIC_CHAIN production --yes </dev/null >/dev/null 2>&1; \
          "$VERCEL_BIN" env rm NEXT_PUBLIC_PET_ADDRESS production --yes </dev/null >/dev/null 2>&1; \
          printf '%s' "$WEB_CHAIN" | "$VERCEL_BIN" env add NEXT_PUBLIC_CHAIN production >/dev/null \
