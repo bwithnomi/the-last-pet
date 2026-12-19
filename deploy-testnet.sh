@@ -84,13 +84,16 @@ VERCEL_BIN="$(command -v vercel || echo "$HOME/.local/share/vercel-cli/node_modu
 if [[ -d web/.vercel && -x "$VERCEL_BIN" ]]; then
   echo
   echo "▸ pointing the live site at the new pet"
-  (cd web \
-    && "$VERCEL_BIN" env rm NEXT_PUBLIC_PET_ADDRESS production --yes >/dev/null 2>&1 || true)
-  (cd web \
-    && printf '%s' "$WEB_CHAIN" | { "$VERCEL_BIN" env rm NEXT_PUBLIC_CHAIN production --yes >/dev/null 2>&1; "$VERCEL_BIN" env add NEXT_PUBLIC_CHAIN production >/dev/null; } \
-    && printf '%s' "$PET" | "$VERCEL_BIN" env add NEXT_PUBLIC_PET_ADDRESS production >/dev/null \
-    && "$VERCEL_BIN" deploy --prod --yes >/dev/null \
-    && echo "   Live site redeployed.") || echo "   Couldn't update Vercel; set the two variables below by hand and redeploy."
+  if (cd web \
+      && "$VERCEL_BIN" env rm NEXT_PUBLIC_CHAIN production --yes </dev/null >/dev/null 2>&1; \
+         "$VERCEL_BIN" env rm NEXT_PUBLIC_PET_ADDRESS production --yes </dev/null >/dev/null 2>&1; \
+         printf '%s' "$WEB_CHAIN" | "$VERCEL_BIN" env add NEXT_PUBLIC_CHAIN production >/dev/null \
+      && printf '%s' "$PET" | "$VERCEL_BIN" env add NEXT_PUBLIC_PET_ADDRESS production >/dev/null \
+      && "$VERCEL_BIN" deploy --prod --yes </dev/null >/dev/null); then
+    echo "   Live site redeployed and now shows $PET_NAME."
+  else
+    echo "   Couldn't update Vercel; set the two variables below by hand and redeploy."
+  fi
 fi
 
 echo
