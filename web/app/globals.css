@@ -1,0 +1,219 @@
+/* The Last Pet: a nightlight vigil.
+   The page shares the portrait's own sky (#14132B), so the creature floats in it with no frame.
+   One bold thing: the glow around the pet, which tracks how hungry it is. */
+
+:root {
+  --night: #14132b;
+  --grave: #1d1f24;
+  --moon: #edeaf8;
+  --dusk: #8e8ab8;
+  --honey: #f3c969;
+  --toxin: #9be13b;
+  --alarm: #ff6b5a;
+  --rule: rgba(237, 234, 248, 0.12);
+
+  --display: var(--font-display), "Arial Rounded MT Bold", system-ui, sans-serif;
+  --text: var(--font-text), system-ui, sans-serif;
+
+  --step-0: 1.0625rem; /* 17px body */
+  --step--1: 0.875rem;
+  --step-1: 1.25rem;
+  --step-2: 1.625rem;
+}
+
+* { box-sizing: border-box; }
+html { background: var(--night); }
+
+body {
+  margin: 0;
+  color: var(--moon);
+  font-family: var(--text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  -webkit-font-smoothing: antialiased;
+}
+
+main {
+  min-height: 100vh;
+  background: var(--night);
+  transition: background-color 1.2s ease;
+  padding: 0 clamp(18px, 4vw, 40px) 56px;
+}
+main.mood-dead { background: var(--grave); }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--honey); }
+:focus-visible { outline: 3px solid var(--honey); outline-offset: 3px; border-radius: 6px; }
+code { font-family: var(--text); font-weight: 700; color: var(--honey); }
+
+h1, h2 { font-family: var(--display); font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+h2 { font-size: var(--step-1); }
+
+/* ── Header ───────────────────────────────────────────── */
+.top {
+  max-width: 1040px; margin: 0 auto; padding: 22px 0;
+  display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.brand { font-family: var(--display); font-weight: 700; font-size: 1.05rem; margin: 0; }
+
+.wallet { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.wallet select, .quiet-btn {
+  font: inherit; font-size: var(--step--1); color: var(--moon); background: transparent;
+  border: 1px solid var(--rule); border-radius: 999px; padding: 8px 14px; cursor: pointer;
+}
+.wallet select { padding-right: 10px; }
+.wallet select option { background: var(--night); }
+.quiet-btn:hover, .wallet select:hover { border-color: var(--dusk); }
+.wallet-err { width: 100%; text-align: right; color: var(--alarm); font-size: var(--step--1); }
+
+.loading { text-align: center; color: var(--dusk); margin-top: 30vh; }
+
+/* ── The vigil: pet, clock, actions ───────────────────── */
+.vigil { max-width: 640px; margin: 0 auto; text-align: center; }
+
+/* The portrait draws its own name and stats in its bottom 44px (of 400). The page says the same
+   thing in better type, so crop that strip off: the box is 400 x 356 and the image hangs from the top. */
+.pet { position: relative; width: min(440px, 88vw); aspect-ratio: 400 / 356; margin: 0 auto; overflow: hidden; }
+.pet img {
+  position: relative; display: block; width: 100%; height: auto;
+  /* feather the square's sides so the gravestone's ground doesn't end in a hard edge */
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+}
+
+/* The nightlight. Screen-blended over the portrait so it lights the creature itself. */
+.glow {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none; mix-blend-mode: screen;
+  background: radial-gradient(circle at 50% 69%, var(--glow-color) 0%, transparent var(--glow-size));
+  opacity: var(--glow-strength);
+  transition: opacity 1.2s ease, background 1.2s ease;
+}
+.mood-calm     { --glow-color: rgba(243, 201, 105, 0.55); --glow-size: 48%; --glow-strength: 0.9; --clock: var(--moon); }
+.mood-peckish  { --glow-color: rgba(243, 201, 105, 0.45); --glow-size: 40%; --glow-strength: 0.7; --clock: var(--moon); }
+.mood-hungry   { --glow-color: rgba(230, 150, 60, 0.4);   --glow-size: 33%; --glow-strength: 0.55; --clock: var(--honey); }
+.mood-critical { --glow-color: rgba(255, 107, 90, 0.7);   --glow-size: 44%; --glow-strength: 1; --clock: var(--alarm); }
+.mood-dead     { --glow-color: transparent; --glow-size: 0%; --glow-strength: 0; --clock: var(--dusk); }
+.mood-critical .glow { animation: heartbeat 1.6s ease-in-out infinite; }
+@keyframes heartbeat {
+  0%, 100% { opacity: 0.35; }
+  14% { opacity: 0.95; }
+  28% { opacity: 0.5; }
+  42% { opacity: 0.85; }
+}
+
+.clock {
+  font-family: var(--display); font-weight: 700; color: var(--clock);
+  /* 6 digits x 0.84em + 2 separators x 0.34em = 5.72em wide; 6.5rem keeps it inside the 640px column */
+  font-size: clamp(3rem, 15vw, 6.5rem); line-height: 1; letter-spacing: -0.02em; white-space: nowrap;
+  margin: 10px 0 0; transition: color 1.2s ease;
+}
+.clock .dig { display: inline-block; width: 0.84em; }
+.clock .sep { display: inline-block; width: 0.34em; opacity: 0.55; }
+
+.epitaph { font-size: clamp(2.2rem, 8vw, 3.6rem); line-height: 1.1; margin-top: -4px; }
+
+.caption { color: var(--dusk); margin: 14px auto 0; max-width: 34em; }
+.caption .addr { color: var(--moon); }
+.addr { white-space: nowrap; }
+
+/* Actions: the page is on the pet's side. Feeding is the warm, primary act;
+   poison is available but drawn in the lime it leaves on the creature. */
+.actions { display: flex; gap: 14px; justify-content: center; margin: 30px 0 0; flex-wrap: wrap; }
+.act {
+  font: inherit; cursor: pointer; text-align: left; min-width: 230px; flex: 1 1 230px; max-width: 300px;
+  border-radius: 22px; padding: 16px 22px; border: 2px solid transparent;
+  transition: transform 0.12s ease, background-color 0.2s, opacity 0.2s;
+}
+.act b { display: block; font-family: var(--display); font-size: 1.15rem; font-weight: 700; }
+.act span { display: block; font-size: var(--step--1); margin-top: 2px; opacity: 0.8; }
+.act:active:not(:disabled) { transform: scale(0.97); }
+.act:disabled { cursor: not-allowed; opacity: 0.45; }
+.act.feed { background: var(--honey); color: #2a1c00; }
+.act.feed:hover:not(:disabled) { background: #f7d688; }
+.act.poison { background: transparent; color: var(--toxin); border-color: var(--toxin); }
+.act.poison:hover:not(:disabled) { background: rgba(155, 225, 59, 0.1); }
+.act.wide { max-width: 420px; background: var(--moon); color: var(--night); text-align: center; }
+.act.grave { background: var(--moon); color: var(--grave); }
+
+.feedback { min-height: 1.6em; margin-top: 16px; }
+.note { margin: 0; color: var(--dusk); }
+.note.err { color: var(--alarm); }
+.note.ok { color: var(--moon); }
+.note.ok-feed { color: var(--honey); }
+.note.ok-poison { color: var(--toxin); }
+.note a { margin-left: 0.6em; color: var(--moon); }
+
+.facts { color: var(--dusk); margin: 18px auto 0; max-width: 34em; font-size: var(--step--1); }
+
+.devtools {
+  display: flex; gap: 8px; justify-content: center; align-items: center; flex-wrap: wrap;
+  margin-top: 22px; font-size: var(--step--1); color: var(--dusk);
+}
+.devtools button {
+  font: inherit; color: var(--dusk); background: none; border: 1px dashed var(--rule);
+  border-radius: 999px; padding: 4px 12px; cursor: pointer;
+}
+.devtools button:hover { color: var(--moon); border-color: var(--dusk); }
+
+/* ── The two sides, facing each other ─────────────────── */
+.sides {
+  max-width: 1040px; margin: 72px auto 0; padding-top: 40px; border-top: 1px solid var(--rule);
+  display: grid; grid-template-columns: 1fr 1fr;
+}
+.side { padding: 0 clamp(16px, 4vw, 48px); }
+.side-keepers { border-right: 1px solid var(--rule); }
+.side-keepers h2 { color: var(--honey); }
+.side-poisoners h2 { color: var(--toxin); }
+.tally { color: var(--dusk); margin: 4px 0 18px; font-size: var(--step--1); }
+
+.side ol { list-style: none; margin: 0; padding: 0; counter-reset: rank; }
+.side li {
+  counter-increment: rank; display: grid; grid-template-columns: 1.6em 9.5em 1fr 2.2em; align-items: center;
+  gap: 10px; padding: 7px 0; font-variant-numeric: tabular-nums;
+}
+.side li::before { content: counter(rank); color: var(--dusk); font-size: var(--step--1); }
+.side .addr { text-decoration: none; white-space: nowrap; }
+.side .bar { height: 6px; border-radius: 3px; justify-self: start; }
+.side-keepers .bar { background: var(--honey); }
+.side-poisoners .bar { background: var(--toxin); }
+.side .count { text-align: right; color: var(--dusk); }
+.side li.mine .addr { color: var(--moon); font-weight: 700; }
+.you { color: var(--dusk); font-weight: 400; }
+
+/* ── What happened / how it works ─────────────────────── */
+.lower {
+  max-width: 1040px; margin: 64px auto 0; display: grid; grid-template-columns: 3fr 2fr;
+  gap: clamp(32px, 6vw, 88px); padding: 0 clamp(16px, 4vw, 48px);
+}
+.history ul { list-style: none; padding: 0; margin: 16px 0 0; }
+.ev { position: relative; padding: 6px 0 6px 20px; font-size: var(--step--1); }
+.ev a { text-decoration: none; }
+.ev a:hover { text-decoration: underline; color: inherit; }
+.ev::before { content: ""; position: absolute; left: 0; top: 0.95em; width: 8px; height: 8px; border-radius: 50%; }
+.ev-f::before { background: var(--honey); }
+.ev-p::before { background: var(--toxin); }
+.ev-d { color: var(--alarm); }
+.ev-d::before { background: var(--alarm); }
+.quiet { color: var(--dusk); font-size: var(--step--1); }
+
+.rules dl { margin: 16px 0 0; font-size: var(--step--1); }
+.rules dt { font-weight: 700; margin-top: 12px; }
+.rules dd { margin: 2px 0 0; color: var(--dusk); }
+
+footer {
+  max-width: 1040px; margin: 72px auto 0; padding-top: 20px; border-top: 1px solid var(--rule);
+  color: var(--dusk); font-size: var(--step--1); text-align: center; overflow-wrap: anywhere;
+}
+
+/* ── Small screens ────────────────────────────────────── */
+@media (max-width: 720px) {
+  .sides, .lower { grid-template-columns: 1fr; }
+  .side-keepers { border-right: 0; padding-bottom: 32px; margin-bottom: 32px; border-bottom: 1px solid var(--rule); }
+  .lower { gap: 40px; }
+  .act { min-width: 0; max-width: none; }
+  .side li { grid-template-columns: 1.6em 9.5em 1fr 2.2em; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

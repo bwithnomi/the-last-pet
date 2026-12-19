@@ -1,0 +1,17 @@
+# dependencies and build output
+node_modules/
+.next/
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/*/dry-run/
+
+# secrets and local settings: never commit these
+.env
+.env*.local
+contracts/.deployer-password
+*.key
+keystore*/
+
+.DS_Store
+*.tsbuildinfo
+next-env.d.ts
